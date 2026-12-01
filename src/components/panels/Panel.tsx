@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef } from 'react'
-import { COLORS, DISPLAY_FONT, UI_FONT } from '../ui'
+import { CABINET, COLORS, DISPLAY_FONT, UI_FONT } from '../ui'
 
 interface PanelProps {
   title: string
@@ -72,6 +72,7 @@ export function Panel({ title, onClose, closeLabel = 'BACK', children }: PanelPr
       <button
         ref={closeRef}
         type="button"
+        className="bw-btn"
         onClick={onClose}
         style={{
           font: 'inherit',
@@ -80,8 +81,8 @@ export function Panel({ title, onClose, closeLabel = 'BACK', children }: PanelPr
           padding: '7px 34px',
           cursor: 'pointer',
           color: '#f5fdff',
-          background: 'rgba(18, 74, 92, 0.4)',
-          border: '2px solid #4bd9ef',
+          background: 'rgba(242, 169, 59, 0.2)',
+          border: `2px solid ${CABINET.amber}`,
           borderRadius: 1,
         }}
       >

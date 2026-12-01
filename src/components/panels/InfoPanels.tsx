@@ -24,7 +24,7 @@ interface InfoProps {
 }
 
 // Draws the 3D-rendered sprite when it has been baked, else the flat drawing.
-function sprite(
+export function sprite(
   g: CanvasRenderingContext2D,
   key: string,
   cx: number,
@@ -35,7 +35,8 @@ function sprite(
   if (!atlas || !drawTile(g, atlas, key, cx, cy)) flat()
 }
 
-const fieldColor = (profile: VisualProfile) => (profile === 'classic' ? '#c9a23a' : '#8aa860')
+export const fieldColor = (profile: VisualProfile) =>
+  profile === 'classic' ? '#c9a23a' : '#8aa860'
 
 function Row({
   icon,

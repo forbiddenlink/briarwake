@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { computeLayout, FIELD_PX, HUD_H, layoutKind } from '../src/layout'
+import { tapMinHeight } from '../src/components/ui'
+import {
+  CAB_H,
+  CAB_W,
+  CARD_GAP,
+  CARD_W,
+  computeLayout,
+  FIELD_PX,
+  HUD_H,
+  layoutKind,
+} from '../src/layout'
 
 describe('layoutKind', () => {
   it('picks the layout from viewport shape', () => {
@@ -12,10 +22,23 @@ describe('layoutKind', () => {
 })
 
 describe('computeLayout', () => {
-  it('desktop keeps the framed window scale', () => {
+  it('wide desktop fits the cabinet plus instruction card by height', () => {
     const l = computeLayout(1440, 900)
     expect(l.kind).toBe('desktop')
-    expect(l.scale).toBeCloseTo((900 - 24) / 617, 5)
+    expect(l.card).toBe(true)
+    expect(l.scale).toBeCloseTo((900 - 24) / CAB_H, 5)
+    expect(l.viewW).toBeCloseTo((CARD_W + CARD_GAP + CAB_W) * l.scale, 5)
+  })
+  it('narrow desktop drops the card and fits the cabinet alone', () => {
+    const l = computeLayout(768, 1024)
+    expect(l.kind).toBe('desktop')
+    expect(l.card).toBe(false)
+    expect(l.viewW).toBeCloseTo(CAB_W * l.scale, 5)
+    expect(l.viewW).toBeLessThanOrEqual(768)
+  })
+  it('phones never show the card', () => {
+    expect(computeLayout(390, 844).card).toBe(false)
+    expect(computeLayout(844, 390).card).toBe(false)
   })
   it('portrait phone fills the width with the square field', () => {
     const l = computeLayout(390, 844)
@@ -39,5 +62,16 @@ describe('computeLayout', () => {
   it('never leaves the clamp range', () => {
     expect(computeLayout(100, 100).scale).toBeGreaterThanOrEqual(0.3)
     expect(computeLayout(4000, 4000).scale).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('tapMinHeight', () => {
+  it('keeps menu buttons at least 32 screen px tall on the scaled phone field', () => {
+    const scale = computeLayout(390, 844).scale
+    expect(tapMinHeight(scale) * scale).toBeGreaterThanOrEqual(32)
+  })
+  it('adds nothing at or above full scale', () => {
+    expect(tapMinHeight(1)).toBe(0)
+    expect(tapMinHeight(1.2)).toBe(0)
   })
 })

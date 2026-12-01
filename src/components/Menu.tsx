@@ -25,6 +25,8 @@ interface MenuProps {
   onOpen: (overlay: OverlayName) => void
   onShare: () => void
   shareNote: string
+  // On-screen scale of the field, so phone buttons stay tappable.
+  scale: number
 }
 
 interface Item {
@@ -264,7 +266,8 @@ export function Menu(props: MenuProps) {
             setSelected(i)
             item.run()
           }}
-          style={buttonStyle(selected === i, visualProfile)}
+          className="bw-btn"
+          style={buttonStyle(selected === i, visualProfile, props.scale)}
         >
           {item.label}
         </button>
