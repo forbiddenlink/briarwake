@@ -1,0 +1,11 @@
+# Briarwake
+
+> An original arcade shooter that runs in the browser, built with React and Vite.
+
+All art and audio are generated in code: sprites are baked at boot and sound is synthesized with WebAudio. It supports mouse, touch, keyboard and gamepad, a Classic and an Enhanced mode, a shared daily challenge and a local top-10 table.
+
+## Play
+- [Briarwake](https://briarwake.vercel.app/): the game, with How to Play, Meet the Vermin, High Scores and About panels
+
+## Optional
+- [Source on GitHub](https://github.com/forbiddenlink/briarwake): code and README
