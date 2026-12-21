@@ -1,12 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GRID } from '../src/game/GameConfig'
-import { getSetPiece, getSetPieceSpawns, getWaveComposition } from '../src/game/GameMode'
+import { getSetPiece, getSetPieceSpawns, getWaveComposition, getWaveNote } from '../src/game/GameMode'
 import { fakeCanvas, installFakeDom } from './helpers/fakeDom'
 
 // The last wave of each 4-wave theme is a finale: one of three set-pieces,
 // built from the same Thornworm rules, so each theme ends on a wave that
 // plays differently from the ones before it.
 describe('Set-piece waves', () => {
+  it('the HUD warns one wave ahead and names the finale while it plays', () => {
+    expect(getWaveNote(1)).toBeNull()
+    expect(getWaveNote(2)).toBeNull()
+    expect(getWaveNote(3)).toBe('FINALE NEXT')
+    expect(getWaveNote(4)).toBe('TWIN BRIARS')
+    expect(getWaveNote(5)).toBeNull()
+    expect(getWaveNote(7)).toBe('FINALE NEXT')
+    expect(getWaveNote(8)).toBe('THE SWARM')
+    expect(getWaveNote(12)).toBe('THE OLD ROOT')
+  })
+
   it('only the last wave of each theme is a set-piece', () => {
     for (const level of [1, 2, 3, 5, 6, 7, 9]) expect(getSetPiece(level)).toBeNull()
     expect(getSetPiece(4)).toBe('twin')

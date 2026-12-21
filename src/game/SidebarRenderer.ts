@@ -13,6 +13,8 @@ export interface SidebarState {
   hasDiamond: boolean
   hasGun: boolean
   autofireTime: number
+  // Theme finale line under the wave number (modern HUD only).
+  waveNote?: string | null
   // Modern HUD: dark glass cards tinted by the wave theme's accent.
   accent?: string
   modern?: boolean
@@ -370,9 +372,15 @@ export class SidebarRenderer {
       g.fill()
     }
 
-    card(444, 120)
+    card(444, 128)
     label('WAVE', 470)
-    value(String(state.wave), 540, 64, accent)
+    value(String(state.wave), 534, 60, accent)
+    if (state.waveNote) {
+      g.font = `800 10px ${HUD_FONT}`
+      spaced.letterSpacing = '2px'
+      g.fillStyle = accent
+      g.fillText(state.waveNote, w / 2, 560)
+    }
 
     g.restore()
   }

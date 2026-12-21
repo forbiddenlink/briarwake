@@ -176,6 +176,14 @@ export function getSetPiece(level: number): SetPiece | null {
   return SET_PIECE_ORDER[(level / SET_PIECE_EVERY - 1) % SET_PIECE_ORDER.length]
 }
 
+// Short HUD line for the theme finale: a warning on the wave before it, and
+// the finale's name while it plays. Null on every other wave.
+export function getWaveNote(level: number): string | null {
+  const piece = getSetPiece(level)
+  if (piece) return SET_PIECE_NAMES[piece]
+  return getSetPiece(level + 1) ? 'FINALE NEXT' : null
+}
+
 export interface ThornwormSpawn {
   len: number
   col: number

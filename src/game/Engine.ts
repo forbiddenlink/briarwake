@@ -36,6 +36,7 @@ import {
   getReflectedSpeedMultiplier,
   getSetPiece,
   getSetPieceSpawns,
+  getWaveNote,
   getTouchdownRules,
   getWaveComposition,
   SET_PIECE_NAMES,
@@ -2320,6 +2321,7 @@ export class Engine {
       hasDiamond: this.player.hasPowerUp('diamond'),
       hasGun: this.player.hasPowerUp('machine_gun'),
       autofireTime: this.player.autofireTime,
+      waveNote: getWaveNote(this.level),
       accent: THEME_LOOK[this.backgroundEffects.getTheme()].accent,
       modern: this.settings.lighting,
     })
