@@ -19,12 +19,18 @@ export class Centipede {
   private touchedDown = false
   private vdir: 1 | -1 = 1 // vertical travel: 1 = descending, -1 = climbing back up
 
-  constructor(len: number, level: number, startCol: number = GRID.COLS - 2, startRow = 0) {
+  constructor(
+    len: number,
+    level: number,
+    startCol: number = GRID.COLS - 2,
+    startRow = 0,
+    dir: 1 | -1 = 1
+  ) {
     for (let i = 0; i < len; i++) {
       this.segments.push({
-        c: startCol - i,
+        c: startCol - i * dir,
         r: startRow,
-        dir: 1,
+        dir,
         head: i === 0,
       })
     }
