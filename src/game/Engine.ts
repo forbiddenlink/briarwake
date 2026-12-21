@@ -458,6 +458,7 @@ export class Engine {
     // level clear freeze: delay next level start with a brief white flash
     if (this.levelClearT > 0) {
       this.levelClearT -= dt
+      if (this.shakeT > 0) this.shakeT -= dt
       this.particles.update(dt)
       if (!usesModernScoring(this.settings.gameMode) && this.sidebarBonus > 0) {
         // Count the Bonus down into Score while the wave-clear plays.
@@ -1417,8 +1418,11 @@ export class Engine {
   private loseLife() {
     // Don't lose life if shield is active or phase shifting
     if (this.player.isShieldActive() || this.player.phaseShiftActive) {
+      // Hit-stop only on first contact: a shield held against an enemy calls
+      // this every tick, and a fresh stop each time would crawl the game.
+      const firstContact = this.shakeT <= 0
       this.shakeT = 0.15
-      if (this.settings.screenShake) this.hitStop = Math.max(this.hitStop, 4)
+      if (firstContact && this.settings.screenShake) this.hitStop = Math.max(this.hitStop, 4)
       return
     }
     // One hit costs one life: nothing can hit again during the shatter freeze
@@ -1953,7 +1957,7 @@ export class Engine {
     g.textAlign = 'center'
     for (const p of this.powerUps) {
       if (!p.active) continue
-      this.postFX.emit(p.x, p.y, 20, '255,226,140', 0.3)
+      this.postFX.emit(p.x + p.w / 2, p.y + p.h / 2, 20, '255,226,140', 0.3)
       if (atlas) {
         const frame = Math.floor(this.tGlobal * 9 + p.x) % FRAMES.coin
         p.draw(g, () => drawTile(g, atlas, `coin:${frame}`, 0, 0), Math.cos(coinAngle(frame)))
