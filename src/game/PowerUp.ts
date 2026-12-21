@@ -57,7 +57,7 @@ export class PowerUp {
     g.arc(0, 0, r + 3, 0, Math.PI * 2)
     g.fill()
 
-    // In Briarwake, power-ups are Bloom coins. Keep the type mark so the
+    // In Rootwyrm, power-ups are Bloom coins. Keep the type mark so the
     // procedural remake remains readable without copying the original art.
     g.globalAlpha = 1
     if (body?.()) {

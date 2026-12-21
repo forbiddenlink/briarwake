@@ -1,4 +1,4 @@
-# Briarwake Remake — Architecture Contract
+# Rootwyrm Remake — Architecture Contract
 
 Snapshot as of 2026-11-10. This is the agent/contributor contract: subsystem
 ownership boundaries and the shared vocabulary. Keep it a frozen destination —
@@ -56,8 +56,8 @@ silently trusted (see the docs-rot discipline).
 
 ## Test seam
 
-`BriarwakeCanvas` exposes `window.__briarwakeEngine` only when
-`window.__BRIARWAKE_TEST__` is set (the headless harness sets it via
+`RootwyrmCanvas` exposes `window.__rootwyrmEngine` only when
+`window.__ROOTWYRM_TEST__` is set (the headless harness sets it via
 `addInitScript` before boot). No effect on normal runs.
 
 See `tools/README.md` for the reproducibility + profiling harness.

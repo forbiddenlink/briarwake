@@ -78,7 +78,7 @@ export const SCORING = {
   },
 } as const
 
-export const EXTRA_LIFE_STEP = 20000 // classic Briarwake FAQ: every 20k
+export const EXTRA_LIFE_STEP = 20000 // classic Rootwyrm FAQ: every 20k
 
 // base speeds (cells/sec or px/sec)
 export const SPEED = {
@@ -136,7 +136,7 @@ export const CLASSIC_BONUS = {
 export const PSYCHEDELIC = {
   // Spawn rate and first wave are remake calibration, not documented facts.
   SPAWN_CHANCE: 0.02,
-  // Briarwake's guide describes the magic mushroom as making everything worth
+  // Rootwyrm's guide describes the magic mushroom as making everything worth
   // ten times as much. This is not an Enhanced-only mechanic.
   POINT_MULTIPLIER: 10,
   START_WAVE: 3,
@@ -163,7 +163,7 @@ export const VISUAL = {
 } as const
 
 export const POWERUPS = {
-  // Classic Briarwake Yummies (manual names)
+  // Classic Rootwyrm Yummies (manual names)
   MACHINE_GUN_DURATION: 10.0,
   GUIDED_SHOT_DURATION: 12.0,
   DIAMOND_DURATION: 10.0, // pass through mushrooms

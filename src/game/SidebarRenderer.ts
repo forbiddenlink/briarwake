@@ -65,7 +65,7 @@ export class SidebarRenderer {
       // Shrink the wordmark to fit the panel so the last letters are not
       // clipped at the window edge (X profile leaves room for the X badge).
       const logoMaxW = w * (classicProfile ? 0.92 : 0.8)
-      const logoW = g.measureText('Briarwake').width
+      const logoW = g.measureText('Rootwyrm').width
       if (logoW > logoMaxW) {
         g.font = `italic 700 ${Math.floor((44 * logoMaxW) / logoW)}px Georgia, serif`
       }
@@ -82,8 +82,8 @@ export class SidebarRenderer {
       g.fillStyle = logoGrad
       g.strokeStyle = 'rgba(21, 12, 6, 0.95)'
       g.lineWidth = 2
-      g.strokeText('Briarwake', w * 0.47, 8)
-      g.fillText('Briarwake', w * 0.47, 8)
+      g.strokeText('Rootwyrm', w * 0.47, 8)
+      g.fillText('Rootwyrm', w * 0.47, 8)
       if (!classicProfile) {
         g.font = 'italic 700 26px Georgia, serif'
         g.fillStyle = '#d77a1c'
@@ -258,7 +258,7 @@ export class SidebarRenderer {
 
     // Wordmark.
     g.font = `800 26px ${HUD_FONT}`
-    const mark = 'BRIARWAKE'
+    const mark = 'ROOTWYRM'
     const spaced = g as CanvasRenderingContext2D & { letterSpacing?: string }
     spaced.letterSpacing = '3px'
     const mg = g.createLinearGradient(0, 22, 0, 52)

@@ -72,7 +72,7 @@ export function PhoneHud({ engineRef, height }: PhoneHudProps) {
           paddingRight: 4,
         }}
       >
-        Briarwake
+        Rootwyrm
       </span>
       {cell('SCORE', String(hud.score), '#e8e8e8')}
       {cell('BONUS', String(hud.bonus), '#d3a43c')}

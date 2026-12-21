@@ -1,7 +1,7 @@
 {
-  "name": "Briarwake Remake",
-  "short_name": "Briarwake",
-  "description": "Briarwake, an original arcade shooter.",
+  "name": "Rootwyrm Remake",
+  "short_name": "Rootwyrm",
+  "description": "Rootwyrm, an original arcade shooter.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",

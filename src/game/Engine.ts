@@ -73,6 +73,7 @@ import { newRunStats, type RunStats } from './RunStats'
 import { bakeBackdrops } from './render3d/BackdropBaker'
 import { bakeSprites, coinAngle, drawTile, FRAMES, type SpriteAtlas } from './render3d/SpriteBaker'
 import { SidebarRenderer } from './SidebarRenderer'
+import { readStored } from './Storage'
 import { aabb } from './Types'
 import { UFO } from './UFO'
 
@@ -153,7 +154,7 @@ const MAX_FRAME_SECONDS = 0.1
 function isTestHarness(): boolean {
   return (
     typeof window !== 'undefined' &&
-    !!(window as unknown as { __BRIARWAKE_TEST__?: boolean }).__BRIARWAKE_TEST__
+    !!(window as unknown as { __ROOTWYRM_TEST__?: boolean }).__ROOTWYRM_TEST__
   )
 }
 
@@ -308,9 +309,9 @@ export class Engine {
     )
     this.sidebar = new SidebarRenderer(this.height)
     // Software WebGL in headless Chromium takes about 25 s to bake, so the harness
-    // (and CI) run on the 2D sprites. Set window.__BRIARWAKE_3D__ to bake there anyway.
+    // (and CI) run on the 2D sprites. Set window.__ROOTWYRM_3D__ to bake there anyway.
     const wants3d =
-      !isTestHarness() || !!(window as unknown as { __BRIARWAKE_3D__?: boolean }).__BRIARWAKE_3D__
+      !isTestHarness() || !!(window as unknown as { __ROOTWYRM_3D__?: boolean }).__ROOTWYRM_3D__
     this.atlas = wants3d ? bakeSprites() : null
     if (wants3d) {
       bakeBackdrops(this.backgroundEffects.litSources(), (key, lit) =>
@@ -324,7 +325,7 @@ export class Engine {
     this.setPixelRatio(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)
     // load hi-score if present
     try {
-      const hi = localStorage.getItem('briarwake_hi')
+      const hi = readStored('rootwyrm_hi', 'briarwake_hi')
       if (hi) this.highScore = Math.max(0, parseInt(hi, 10) || 0)
     } catch {}
     this.resetGame(true)
@@ -1544,7 +1545,7 @@ export class Engine {
     if (!this.cheated && this.score > this.highScore) {
       this.highScore = this.score
       try {
-        localStorage.setItem('briarwake_hi', String(this.highScore))
+        localStorage.setItem('rootwyrm_hi', String(this.highScore))
       } catch {}
     }
     while (this.score >= this.nextExtraLife) {
@@ -1799,7 +1800,7 @@ export class Engine {
     this.particles.clear()
     if (!keepHi) {
       try {
-        const hi = localStorage.getItem('briarwake_hi')
+        const hi = readStored('rootwyrm_hi', 'briarwake_hi')
         if (hi) this.highScore = Math.max(this.highScore, parseInt(hi, 10) || 0)
       } catch {}
     }

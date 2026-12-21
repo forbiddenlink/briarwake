@@ -3,7 +3,7 @@ import { Engine, type EngineSnapshot } from '../game/Engine'
 import { sparticleEffects } from '../game/SparticleEffects'
 import type { GameSettings } from '../settings'
 
-interface BriarwakeCanvasProps {
+interface RootwyrmCanvasProps {
   width: number
   height: number
   settings: GameSettings
@@ -15,7 +15,7 @@ interface BriarwakeCanvasProps {
   onEngine: (engine: Engine | null) => void
 }
 
-export function BriarwakeCanvas({
+export function RootwyrmCanvas({
   width,
   height,
   settings,
@@ -23,7 +23,7 @@ export function BriarwakeCanvas({
   uiBlocked,
   onSnapshot,
   onEngine,
-}: BriarwakeCanvasProps) {
+}: RootwyrmCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const ref = useRef<HTMLCanvasElement | null>(null)
   const engineRef = useRef<Engine | null>(null)
@@ -58,9 +58,9 @@ export function BriarwakeCanvas({
     engineRef.current = engine
     // Test seam: headless visual-regression / playtest harness drives the
     // engine directly (see tools/). No-op in normal runs unless the harness
-    // set window.__BRIARWAKE_TEST__ via addInitScript before boot.
-    if ((window as unknown as { __BRIARWAKE_TEST__?: boolean }).__BRIARWAKE_TEST__) {
-      ;(window as unknown as { __briarwakeEngine?: Engine }).__briarwakeEngine = engine
+    // set window.__ROOTWYRM_TEST__ via addInitScript before boot.
+    if ((window as unknown as { __ROOTWYRM_TEST__?: boolean }).__ROOTWYRM_TEST__) {
+      ;(window as unknown as { __rootwyrmEngine?: Engine }).__rootwyrmEngine = engine
     }
 
     engine.onStateChange = (state) => {
@@ -117,7 +117,7 @@ export function BriarwakeCanvas({
         ref={ref}
         width={width}
         height={height}
-        aria-label="Briarwake playfield"
+        aria-label="Rootwyrm playfield"
         style={{
           display: 'block',
           width,

@@ -100,12 +100,12 @@ async function drawCard() {
   g.font = '700 150px "Times New Roman", Georgia, serif'
   g.lineWidth = 10
   g.strokeStyle = 'rgba(20,10,4,0.9)'
-  g.strokeText('BRIARWAKE', W / 2, 400)
+  g.strokeText('ROOTWYRM', W / 2, 400)
   const gold = g.createLinearGradient(0, 290, 0, 410)
   gold.addColorStop(0, '#ffe08a')
   gold.addColorStop(1, '#d8841e')
   g.fillStyle = gold
-  g.fillText('BRIARWAKE', W / 2, 400)
+  g.fillText('ROOTWYRM', W / 2, 400)
   g.font = '34px Menlo, Consolas, monospace'
   g.fillStyle = '#d6eef4'
   g.fillText('An original arcade shooter', W / 2, 470)

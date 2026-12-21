@@ -1,4 +1,5 @@
 import type { GameMode } from './game/GameMode'
+import { readStored } from './game/Storage'
 
 export interface GameSettings {
   gameMode: GameMode
@@ -16,7 +17,7 @@ export interface GameSettings {
   lighting: boolean
 }
 
-const STORAGE_KEY = 'briarwake_settings'
+const STORAGE_KEY = 'rootwyrm_settings'
 
 function prefersReducedMotion(): boolean {
   try {
@@ -45,7 +46,7 @@ export function defaultSettings(): GameSettings {
 }
 
 function isTestHarness(): boolean {
-  return !!(window as unknown as { __BRIARWAKE_TEST__?: boolean }).__BRIARWAKE_TEST__
+  return !!(window as unknown as { __ROOTWYRM_TEST__?: boolean }).__ROOTWYRM_TEST__
 }
 
 function clampVolume(v: unknown, fallback: number): number {
@@ -84,7 +85,7 @@ export function loadSettings(): GameSettings {
   // The headless harness must always boot from the same settings.
   if (isTestHarness()) return base
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = readStored(STORAGE_KEY, 'briarwake_settings')
     return raw ? mergeSettings(base, JSON.parse(raw)) : base
   } catch {
     return base

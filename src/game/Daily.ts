@@ -39,7 +39,7 @@ function emojiLine(wave: number): string {
 // Compact, plain-text result card plus a link that opens the same day.
 export function buildShareText({ day, score, wave, url }: ShareInput): string {
   return [
-    `Briarwake Daily ${dateKey(day)}`,
+    `Rootwyrm Daily ${dateKey(day)}`,
     `Score ${Math.max(0, Math.floor(score)).toLocaleString('en-US')} · Wave ${wave}`,
     emojiLine(wave),
     url,
