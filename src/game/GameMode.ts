@@ -198,9 +198,12 @@ export function getSetPieceSpawns(
   const comp = getWaveComposition(level, mode)
   const total = comp.mainLength + comp.loneHeads
   if (piece === 'twin') {
-    // Two bodies from opposite top corners, heading for each other. Capped so
-    // the mirrored bodies never share a starting cell.
-    const len = Math.min(11, comp.mainLength)
+    // Two bodies from opposite top corners, heading for each other, carrying
+    // half again the wave's segments between them. Sized from the whole wave
+    // (body plus heads) because the main body shrinks as waves climb, which
+    // made each repeat of this finale smaller than the last. Capped so the
+    // mirrored bodies never share a starting cell.
+    const len = Math.min(11, Math.ceil((total * 3) / 4))
     return [
       { len, col: COLS - 2, dir: 1 },
       { len, col: 1, dir: -1 },

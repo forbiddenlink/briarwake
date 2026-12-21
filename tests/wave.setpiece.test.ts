@@ -47,6 +47,19 @@ describe('Set-piece waves', () => {
     }
   })
 
+  it('twin never gets easier on a repeat and outweighs a normal wave', () => {
+    for (const mode of ['classic', 'enhanced'] as const) {
+      let prev = 0
+      for (const level of [4, 16, 28, 40]) {
+        const total = getSetPieceSpawns('twin', level, mode).reduce((n, s) => n + s.len, 0)
+        const normal = getWaveComposition(level, mode)
+        expect(total).toBeGreaterThanOrEqual(prev)
+        expect(total).toBeGreaterThan(normal.mainLength + normal.loneHeads)
+        prev = total
+      }
+    }
+  })
+
   it('swarm is heads only, at least as many segments as a normal wave', () => {
     const spawns = getSetPieceSpawns('swarm', 8, 'classic')
     const normal = getWaveComposition(8, 'classic')
