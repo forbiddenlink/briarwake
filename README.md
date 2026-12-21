@@ -1,6 +1,6 @@
-# Briarwake Remake
+# Rootwyrm Remake
 
-Briarwake is an original arcade shooter built with React + Vite. All
+Rootwyrm is an original arcade shooter built with React + Vite. All
 assets are procedural: no image or audio files - sprites come from
 `ProceduralSprites`, audio from `AudioSynth`/`Music`. Live at <https://briarwake.vercel.app/> (the former apeiron-remake.vercel.app URL still works as an alias).
 
@@ -66,7 +66,7 @@ your browser cache and unregister any service workers.
 - [ARCHITECTURE.md](ARCHITECTURE.md) - design-invariant contract and subsystem ownership
 - [tools/README.md](tools/README.md) - visual regression / reproducibility harness
 
-The repo does not pin a Node version; use a current LTS release with pnpm. The game reads no environment variables; the visual harness accepts `BRIARWAKE_URL` (default `http://localhost:4173/`).
+The repo does not pin a Node version; use a current LTS release with pnpm. The game reads no environment variables; the visual harness accepts `ROOTWYRM_URL` (default `http://localhost:4173/`).
 
 ## License
 

@@ -209,7 +209,7 @@ export function Menu(props: MenuProps) {
             filter: 'drop-shadow(0 0 18px rgba(255, 160, 70, 0.45))',
           }}
         >
-          {visualProfile === 'classic' ? 'BRIARWAKE' : 'BRIARWAKE X'}
+          {visualProfile === 'classic' ? 'ROOTWYRM' : 'ROOTWYRM X'}
         </h1>
       ) : null}
 

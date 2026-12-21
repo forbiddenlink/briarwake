@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { EXTRA_LIFE_STEP, POWERUPS, PSYCHEDELIC, SCORE } from '../src/game/Constants'
 
-describe('Classic Briarwake rule constants', () => {
+describe('Classic Rootwyrm rule constants', () => {
   it('matches key score values from classic references', () => {
-    // Every row of the reference FAQ "Briarwake Scores Breakdown" table.
+    // Every row of the reference FAQ "Rootwyrm Scores Breakdown" table.
     expect(SCORE.HEAD).toBe(100)
     expect(SCORE.SEGMENT).toBe(10)
     expect(SCORE.SKITTER).toBe(1000)

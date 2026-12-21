@@ -69,7 +69,7 @@ export function usesModernScoring(mode: GameMode): boolean {
 }
 
 // The separate score-coin/frenzy system is an Enhanced addition. It is distinct
-// from Briarwake's Bloom coins, which are represented by PowerUp in both modes.
+// from Rootwyrm's Bloom coins, which are represented by PowerUp in both modes.
 export function spawnsCoins(mode: GameMode): boolean {
   return mode === 'enhanced'
 }

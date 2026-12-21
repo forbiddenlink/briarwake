@@ -164,7 +164,7 @@ export function HowToPlayPanel({ profile, onClose }: InfoProps) {
       <SectionTitle>MODES</SectionTitle>
       <Keys
         rows={[
-          ['Briarwake', 'Classic rules, scoring and pacing'],
+          ['Rootwyrm', 'Classic rules, scoring and pacing'],
           ['Enhanced', 'Combos, wave bonuses, coin frenzies and faster enemies'],
         ]}
       />
@@ -363,7 +363,7 @@ export function ScoresPanel({ scores, onClose }: { scores: ScoreEntry[]; onClose
                 <td style={cell}>{s.score.toLocaleString()}</td>
                 <td style={cell}>{s.wave}</td>
                 <td style={{ ...cell, textAlign: 'left' }}>
-                  {s.mode === 'classic' ? 'Briarwake' : 'Enhanced'}
+                  {s.mode === 'classic' ? 'Rootwyrm' : 'Enhanced'}
                   {s.daily ? ' (daily)' : ''}
                 </td>
                 <td style={{ ...cell, textAlign: 'left' }}>{s.date}</td>
@@ -387,7 +387,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
     <Panel title="ABOUT" onClose={onClose}>
       <SectionTitle>THE GAME</SectionTitle>
       <p>
-        Briarwake is an original arcade shooter by Liz Stein. A thornworm winds down through a
+        Rootwyrm is an original arcade shooter by Liz Stein. A thornworm winds down through a
         bramble patch while you shoot from the bottom of the screen.
       </p>
       <SectionTitle>HOW IT IS MADE</SectionTitle>

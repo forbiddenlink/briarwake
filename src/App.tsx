@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BriarwakeCanvas } from './components/BriarwakeCanvas'
+import { RootwyrmCanvas } from './components/RootwyrmCanvas'
 import { Cabinet } from './components/Cabinet'
 import { Menu, type OverlayName } from './components/Menu'
 import { Options } from './components/Options'
@@ -35,7 +35,7 @@ import {
 import { type GameSettings, loadSettings, saveSettings } from './settings'
 
 function isTestHarness(): boolean {
-  return !!(window as unknown as { __BRIARWAKE_TEST__?: boolean }).__BRIARWAKE_TEST__
+  return !!(window as unknown as { __ROOTWYRM_TEST__?: boolean }).__ROOTWYRM_TEST__
 }
 
 // Fixed at the desktop layout under the headless harness so captures keep their size.
@@ -157,7 +157,7 @@ export default function App() {
     })
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Briarwake Daily', text })
+        await navigator.share({ title: 'Rootwyrm Daily', text })
         setShareNote('SHARED')
         return
       }
@@ -181,7 +181,7 @@ export default function App() {
         overflow: phone ? 'hidden' : undefined,
       }}
     >
-      <BriarwakeCanvas
+      <RootwyrmCanvas
         width={GAME_W}
         height={GAME_H}
         settings={settings}

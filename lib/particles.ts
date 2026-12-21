@@ -1,4 +1,4 @@
-// Sparticles integration for Briarwake game
+// Sparticles integration for Rootwyrm game
 // Provides configurable particle effects with game-appropriate settings
 
 import Sparticles from 'sparticles'

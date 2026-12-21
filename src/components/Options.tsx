@@ -111,8 +111,8 @@ export function Options({ settings, onChange, onClose }: OptionsProps) {
         hint="Classic: plain rules. Enhanced: combos, coin frenzies, faster enemies."
         value={settings.gameMode === 'classic'}
         onChange={(v) => set('gameMode', v ? 'classic' : 'enhanced')}
-        onText="BRIARWAKE"
-        offText="BRIARWAKE X"
+        onText="ROOTWYRM"
+        offText="ROOTWYRM X"
       />
       <Toggle
         label="Reflecting mushrooms"

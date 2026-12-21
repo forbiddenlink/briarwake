@@ -42,7 +42,7 @@ function Marquee({ glow }: { glow: boolean }) {
           marginRight: -10,
         }}
       >
-        BRIARWAKE
+        ROOTWYRM
       </span>
     </div>
   )

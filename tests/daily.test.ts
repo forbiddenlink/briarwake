@@ -49,7 +49,7 @@ describe('buildShareText', () => {
   const url = 'https://briarwake.vercel.app/?day=2026-11-27'
   it('has name, date, score, wave, emoji line and link', () => {
     const lines = buildShareText({ day: today, score: 12345, wave: 3, url }).split('\n')
-    expect(lines).toEqual(['Briarwake Daily 2026-11-27', 'Score 12,345 · Wave 3', '🍄🍄🍄🐛', url])
+    expect(lines).toEqual(['Rootwyrm Daily 2026-11-27', 'Score 12,345 · Wave 3', '🍄🍄🍄🐛', url])
   })
   it('caps the emoji line and floors bad numbers', () => {
     const text = buildShareText({ day: today, score: -5.9, wave: 40, url })

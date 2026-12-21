@@ -1,4 +1,4 @@
-// Advanced WebAudio synthesizer for Briarwake-style SFX and voice synthesis
+// Advanced WebAudio synthesizer for Rootwyrm-style SFX and voice synthesis
 let ctx: AudioContext | null = null
 function ac(): AudioContext | null {
   if (typeof window === 'undefined') return null

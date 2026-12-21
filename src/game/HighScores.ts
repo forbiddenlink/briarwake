@@ -1,6 +1,7 @@
 // Local top-10 table and the daily challenge seed. Pure helpers plus a thin
 // localStorage wrapper; nothing here runs inside Engine.tick.
 import type { GameMode } from './GameMode'
+import { readStored } from './Storage'
 
 export interface ScoreEntry {
   score: number
@@ -12,7 +13,7 @@ export interface ScoreEntry {
 }
 
 export const MAX_SCORES = 10
-const STORAGE_KEY = 'briarwake_scores'
+const STORAGE_KEY = 'rootwyrm_scores'
 
 export function insertScore(table: ScoreEntry[], entry: ScoreEntry): ScoreEntry[] {
   if (!Number.isFinite(entry.score) || entry.score <= 0) return table.slice(0, MAX_SCORES)
@@ -38,7 +39,7 @@ function isEntry(v: unknown): v is ScoreEntry {
 
 export function loadScores(): ScoreEntry[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = readStored(STORAGE_KEY, 'briarwake_scores')
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []

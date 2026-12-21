@@ -1,6 +1,6 @@
-# briarwake
+# rootwyrm
 
-Briarwake is an original arcade shooter built with React + Vite. All
+Rootwyrm is an original arcade shooter built with React + Vite. All
 assets are procedural: no image or audio files - sprites come from
 `ProceduralSprites`, audio from `AudioSynth`/`Music`. Deterministic fixed-timestep
 engine (`Engine.tick(dt)` at a fixed 1/60 step) so a seeded run renders bit-identical
@@ -55,7 +55,7 @@ pnpm balance          # bot simulation: survival, score and spawn rates per mode
   `Player.ts`, `Centipede.ts`, `Enemies.ts`, `UFO.ts`, `PowerUp.ts`, `RNG.ts`,
   `GameConfig.ts`/`Constants.ts`/`GameMode.ts` for tuning, `Music.ts`, `Cheats.ts`,
   `HighScores.ts`, `RunStats.ts`, `Gamepad.ts`, `SidebarRenderer.ts`)
-- `src/components/` - `BriarwakeCanvas.tsx` (canvas + test seam), `Menu.tsx`,
+- `src/components/` - `RootwyrmCanvas.tsx` (canvas + test seam), `Menu.tsx`,
   `Options.tsx`, `panels/` (shared `Panel`, info panels, `SpriteIcon`), `ui.ts`
 - `src/settings.ts` - settings type, defaults, load/save
 - `lib/particles.ts` - shared particle helper
@@ -73,7 +73,7 @@ pnpm balance          # bot simulation: survival, score and spawn rates per mode
 
 ## Env vars
 
-`BRIARWAKE_URL` - overrides the target server for the `vr:*` harness scripts (defaults
+`ROOTWYRM_URL` - overrides the target server for the `vr:*` harness scripts (defaults
 to the local preview server).
 
 ## Gotchas
@@ -81,11 +81,11 @@ to the local preview server).
 - `vr:gate` (pixel diff) is a local developer tool, not CI-safe: baselines only match
   the machine that generated them. CI instead runs `typecheck` + `test` + `build` and
   a separate environment-independent playtest smoke workflow with no pixel compare.
-- The test seam (`window.__briarwakeEngine`) is exposed only when
-  `window.__BRIARWAKE_TEST__` is set by the headless harness before boot; it has no
+- The test seam (`window.__rootwyrmEngine`) is exposed only when
+  `window.__ROOTWYRM_TEST__` is set by the headless harness before boot; it has no
   effect on normal runs.
 - Seeds: a normal run picks a random seed (`Engine.seed`); under
-  `window.__BRIARWAKE_TEST__` it is always `0xc0ffee`. `startNewGame(seed)` replays a
+  `window.__ROOTWYRM_TEST__` it is always `0xc0ffee`. `startNewGame(seed)` replays a
   specific field (daily challenge). Settings and scores are not read or written
   under the harness.
 - The canvas backing store is `800x592` times `Engine.setPixelRatio` (device pixel
