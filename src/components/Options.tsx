@@ -156,6 +156,12 @@ export function Options({ settings, onChange, onClose }: OptionsProps) {
         onChange={(v) => set('sprites3d', v)}
       />
       <Toggle
+        label="Lighting and glow"
+        hint="Shaded field, glowing shots and pickups. Off is the flat look and is lighter on old devices."
+        value={settings.lighting}
+        onChange={(v) => set('lighting', v)}
+      />
+      <Toggle
         label="Moving backdrops"
         hint="Slow drifting light in the field behind the mushrooms."
         value={settings.movingBackdrops}

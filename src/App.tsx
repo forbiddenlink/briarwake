@@ -170,9 +170,11 @@ export default function App() {
         transformOrigin: phone ? 'top left' : 'center center',
         ...(chrome
           ? {
-              border: '1px solid #6a6a6a',
-              boxShadow: '0 14px 34px rgba(0,0,0,0.55)',
-              background: '#d0d0d0',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 12,
+              overflow: 'hidden',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,0,0,0.6)',
+              background: '#0b0d12',
             }
           : { background: '#000' }),
       }}
@@ -185,11 +187,13 @@ export default function App() {
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            background: 'linear-gradient(#e6e6e6, #bfbfbf)',
-            borderBottom: '1px solid #8a8a8a',
-            fontFamily: 'Verdana, Geneva, sans-serif',
-            fontSize: 14,
-            color: '#252525',
+            background: '#0f1218',
+            borderBottom: '1px solid rgba(255,255,255,0.06)',
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: 1,
+            color: 'rgba(214,226,240,0.6)',
             userSelect: 'none',
           }}
         >

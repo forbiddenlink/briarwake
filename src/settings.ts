@@ -13,6 +13,7 @@ export interface GameSettings {
   relativeMouse: boolean
   movingBackdrops: boolean
   sprites3d: boolean
+  lighting: boolean
 }
 
 const STORAGE_KEY = 'briarwake_settings'
@@ -30,8 +31,8 @@ export function defaultSettings(): GameSettings {
     gameMode: 'classic', // Classic is the documented default (see README / design doc)
     musicVolume: 50,
     sfxVolume: 80,
-    particleDensity: 'low',
-    screenShake: false,
+    particleDensity: 'medium',
+    screenShake: !prefersReducedMotion(),
     showHitboxes: false,
     showFPS: false,
     reduceFlashing: prefersReducedMotion(),
@@ -39,6 +40,7 @@ export function defaultSettings(): GameSettings {
     relativeMouse: false,
     movingBackdrops: !prefersReducedMotion(),
     sprites3d: true,
+    lighting: true,
   }
 }
 
@@ -73,6 +75,7 @@ export function mergeSettings(base: GameSettings, saved: unknown): GameSettings 
     relativeMouse: bool('relativeMouse'),
     movingBackdrops: bool('movingBackdrops'),
     sprites3d: bool('sprites3d'),
+    lighting: bool('lighting'),
   }
 }
 

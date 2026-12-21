@@ -13,7 +13,12 @@ export interface SidebarState {
   hasDiamond: boolean
   hasGun: boolean
   autofireTime: number
+  // Modern HUD: dark glass cards tinted by the wave theme's accent.
+  accent?: string
+  modern?: boolean
 }
+
+const HUD_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
 // Draws the score panel: logo, Score, Bonus, Lives, Bloom strip and Wave.
 export class SidebarRenderer {
@@ -24,6 +29,10 @@ export class SidebarRenderer {
 
   draw(g: CanvasRenderingContext2D, x: number, w: number, state: SidebarState) {
     if (w <= 0) return
+    if (state.modern) {
+      this.drawModern(g, x, w, state)
+      return
+    }
     const profile = state.profile
     const classicProfile = profile === 'classic'
 
@@ -222,6 +231,151 @@ export class SidebarRenderer {
     g.restore()
   }
 
+  private drawModern(g: CanvasRenderingContext2D, x: number, w: number, state: SidebarState) {
+    const h = this.height
+    const accent = state.accent ?? '#ffb347'
+    g.save()
+    g.translate(x, 0)
+
+    const bg = g.createLinearGradient(0, 0, 0, h)
+    bg.addColorStop(0, '#0d1016')
+    bg.addColorStop(1, '#06070a')
+    g.fillStyle = bg
+    g.fillRect(0, 0, w, h)
+    // Accent edge against the field.
+    g.fillStyle = accent
+    g.globalAlpha = 0.55
+    g.fillRect(0, 0, 1, h)
+    g.globalAlpha = 0.12
+    g.fillRect(1, 0, 6, h)
+    g.globalAlpha = 1
+
+    g.textAlign = 'center'
+    g.textBaseline = 'alphabetic'
+
+    // Wordmark.
+    g.font = `800 26px ${HUD_FONT}`
+    const mark = 'BRIARWAKE'
+    const spaced = g as CanvasRenderingContext2D & { letterSpacing?: string }
+    spaced.letterSpacing = '3px'
+    const mg = g.createLinearGradient(0, 22, 0, 52)
+    mg.addColorStop(0, '#ffffff')
+    mg.addColorStop(1, accent)
+    g.fillStyle = mg
+    g.shadowColor = accent
+    g.shadowBlur = 14
+    let size = 26
+    while (g.measureText(mark).width > w - 24 && size > 14) {
+      size -= 1
+      g.font = `800 ${size}px ${HUD_FONT}`
+    }
+    g.fillText(mark, w / 2, 50)
+    g.shadowBlur = 0
+    if (state.profile !== 'classic') {
+      g.font = `700 10px ${HUD_FONT}`
+      spaced.letterSpacing = '2px'
+      g.fillStyle = accent
+      g.fillText('ENHANCED', w / 2, 68)
+    }
+
+    const card = (top: number, ch: number) => {
+      g.fillStyle = 'rgba(255,255,255,0.035)'
+      roundRect(g, 12, top, w - 24, ch, 10)
+      g.fill()
+      g.strokeStyle = 'rgba(255,255,255,0.08)'
+      g.lineWidth = 1
+      g.stroke()
+    }
+    const label = (text: string, top: number) => {
+      g.font = `600 11px ${HUD_FONT}`
+      spaced.letterSpacing = '2.5px'
+      g.fillStyle = 'rgba(214,226,240,0.55)'
+      g.fillText(text, w / 2, top)
+    }
+    const value = (text: string, top: number, max: number, color = '#f4f8ff') => {
+      spaced.letterSpacing = '0px'
+      let px = max
+      g.font = `700 ${px}px ${HUD_FONT}`
+      while (g.measureText(text).width > w - 44 && px > 16) {
+        px -= 2
+        g.font = `700 ${px}px ${HUD_FONT}`
+      }
+      g.fillStyle = color
+      g.shadowColor = accent
+      g.shadowBlur = 10
+      g.fillText(text, w / 2, top)
+      g.shadowBlur = 0
+    }
+    const digits = (n: number) => n.toLocaleString('en-US')
+
+    card(96, 92)
+    label('SCORE', 122)
+    value(digits(state.score), 170, 40)
+
+    card(200, 80)
+    label('BONUS', 226)
+    value(digits(state.bonus), 264, 30, 'rgba(244,248,255,0.82)')
+
+    card(292, 66)
+    label('LIVES', 316)
+    const lives = Math.max(0, state.lives)
+    const step = 18
+    const shown = Math.min(lives, Math.floor((w - 48) / step))
+    let lx = w / 2 - ((shown - 1) * step) / 2
+    g.fillStyle = accent
+    g.shadowColor = accent
+    g.shadowBlur = 8
+    for (let i = 0; i < shown; i++) {
+      g.beginPath()
+      g.moveTo(lx, 330)
+      g.lineTo(lx + 6, 338)
+      g.lineTo(lx, 346)
+      g.lineTo(lx - 6, 338)
+      g.closePath()
+      g.fill()
+      lx += step
+    }
+    g.shadowBlur = 0
+
+    // Power-ups: four chips, lit when active.
+    card(370, 62)
+    label('BLOOMS', 392)
+    const chips: Array<[boolean, string]> = [
+      [state.hasGun, 'GUN'],
+      [state.hasDiamond, 'DIA'],
+      [state.autofireTime > 0, 'AUTO'],
+      [state.hasLock, 'LOCK'],
+    ]
+    const cw = (w - 40) / chips.length
+    g.font = `700 10px ${HUD_FONT}`
+    spaced.letterSpacing = '1px'
+    chips.forEach(([on, text], i) => {
+      const cx = 20 + i * cw
+      g.fillStyle = on ? accent : 'rgba(255,255,255,0.05)'
+      g.globalAlpha = on ? 0.9 : 1
+      roundRect(g, cx + 2, 402, cw - 4, 20, 6)
+      g.fill()
+      g.globalAlpha = 1
+      g.fillStyle = on ? '#0b0d12' : 'rgba(214,226,240,0.35)'
+      g.fillText(text, cx + cw / 2, 416)
+    })
+    if (state.autofireTime > 0) {
+      const progress = Math.min(1, state.autofireTime / YUMMIES.DURATIONS.MACHINE_GUN)
+      g.fillStyle = 'rgba(255,255,255,0.08)'
+      roundRect(g, 20, 426, w - 40, 3, 1.5)
+      g.fill()
+      g.fillStyle = accent
+      roundRect(g, 20, 426, (w - 40) * progress, 3, 1.5)
+      g.fill()
+    }
+
+    card(444, 120)
+    label('WAVE', 470)
+    value(String(state.wave), 540, 64, accent)
+
+    g.restore()
+  }
+
   private buildTexture(w: number, h: number): HTMLCanvasElement {
     const tile = document.createElement('canvas')
     tile.width = w
@@ -283,4 +437,21 @@ export class SidebarRenderer {
 
     return tile
   }
+}
+
+function roundRect(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  g.beginPath()
+  g.moveTo(x + r, y)
+  g.arcTo(x + w, y, x + w, y + h, r)
+  g.arcTo(x + w, y + h, x, y + h, r)
+  g.arcTo(x, y + h, x, y, r)
+  g.arcTo(x, y, x + w, y, r)
+  g.closePath()
 }
