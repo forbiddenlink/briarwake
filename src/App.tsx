@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RootwyrmCanvas } from './components/RootwyrmCanvas'
 import { Cabinet } from './components/Cabinet'
 import { Menu, type OverlayName } from './components/Menu'
 import { Options } from './components/Options'
@@ -10,6 +9,7 @@ import {
   ScoresPanel,
   VerminPanel,
 } from './components/panels/InfoPanels'
+import { RootwyrmCanvas } from './components/RootwyrmCanvas'
 import { buildShareText, dayUrl, resolveDay } from './game/Daily'
 import type { Engine, EngineSnapshot } from './game/Engine'
 import {
