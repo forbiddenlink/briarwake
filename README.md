@@ -2,7 +2,7 @@
 
 Rootwyrm is an original arcade shooter built with React + Vite. All
 assets are procedural: no image or audio files - sprites come from
-`ProceduralSprites`, audio from `AudioSynth`/`Music`. Live at <https://briarwake.vercel.app/> (the former apeiron-remake.vercel.app URL still works as an alias).
+`ProceduralSprites`, audio from `AudioSynth`/`Music`. Live at <https://rootwyrm.vercel.app/> (the former briarwake.vercel.app and apeiron-remake.vercel.app URLs still work as aliases).
 
 ## Features
 

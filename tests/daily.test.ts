@@ -46,7 +46,7 @@ describe('resolveDay', () => {
 })
 
 describe('buildShareText', () => {
-  const url = 'https://briarwake.vercel.app/?day=2026-11-27'
+  const url = 'https://rootwyrm.vercel.app/?day=2026-11-27'
   it('has name, date, score, wave, emoji line and link', () => {
     const lines = buildShareText({ day: today, score: 12345, wave: 3, url }).split('\n')
     expect(lines).toEqual(['Rootwyrm Daily 2026-11-27', 'Score 12,345 · Wave 3', '🍄🍄🍄🐛', url])
@@ -63,8 +63,8 @@ describe('buildShareText', () => {
 
 describe('dayUrl', () => {
   it('replaces any existing query and hash', () => {
-    expect(dayUrl('https://briarwake.vercel.app/?x=1&day=2020-01-01#a', today)).toBe(
-      'https://briarwake.vercel.app/?day=2026-11-27'
+    expect(dayUrl('https://rootwyrm.vercel.app/?x=1&day=2020-01-01#a', today)).toBe(
+      'https://rootwyrm.vercel.app/?day=2026-11-27'
     )
   })
 })
