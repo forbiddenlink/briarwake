@@ -147,7 +147,7 @@ export class PowerUp {
         g.fillRect(-s, -s * 0.2, s * 2, s * 0.4)
         break
       case 'multiplier':
-        g.font = `700 ${s * 2.1}px Georgia, serif`
+        g.font = `800 ${s * 2.1}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
         g.textAlign = 'center'
         g.textBaseline = 'middle'
         g.fillText(`×${POWERUPS.BONUS_MULTIPLIER}`, 0, 0)
