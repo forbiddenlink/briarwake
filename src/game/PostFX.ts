@@ -80,13 +80,37 @@ export class PostFX {
     const look = THEME_LOOK[theme]
     g.save()
     g.globalCompositeOperation = 'multiply'
-    const grade = g.createLinearGradient(0, 0, 0, h)
-    grade.addColorStop(0, `rgba(${look.ambient},0.7)`)
-    grade.addColorStop(0.55, 'rgba(96,96,110,0.5)')
-    grade.addColorStop(1, `rgba(${look.ambient},0.6)`)
+    // A lit pool over the player's half of the field, falling off to the
+    // theme's ambient tone at the edges: depth instead of a flat grey wash.
+    const r = Math.hypot(w, h) * 0.62
+    const grade = g.createRadialGradient(w * 0.5, h * 0.62, r * 0.12, w * 0.5, h * 0.62, r)
+    grade.addColorStop(0, 'rgba(150,138,130,0.5)')
+    grade.addColorStop(0.55, 'rgba(84,74,78,0.66)')
+    grade.addColorStop(1, `rgba(${look.ambient},0.9)`)
     g.fillStyle = grade
     g.fillRect(0, 0, w, h)
     g.restore()
+  }
+
+  // A soft contact shadow under a grounded sprite, so it sits on the field
+  // instead of floating over it. One cached sprite, blitted per cell.
+  private shadow: HTMLCanvasElement | null = null
+  drawContactShadow(g: CanvasRenderingContext2D, cx: number, by: number, w: number) {
+    if (!this.shadow) {
+      const c = document.createElement('canvas')
+      c.width = 32
+      c.height = 12
+      const sg = c.getContext('2d')
+      if (!sg) return
+      const rg = sg.createRadialGradient(16, 6, 0, 16, 6, 16)
+      rg.addColorStop(0, 'rgba(0,0,0,0.7)')
+      rg.addColorStop(1, 'rgba(0,0,0,0)')
+      sg.setTransform(1, 0, 0, 0.375, 0, 3.75)
+      sg.fillStyle = rg
+      sg.fillRect(0, 0, 32, 32)
+      this.shadow = c
+    }
+    g.drawImage(this.shadow, cx - w / 2, by - w * 0.19, w, w * 0.375)
   }
 
   // Additive bloom from the emitters and the player's light, then the vignette.

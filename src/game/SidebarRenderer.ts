@@ -238,8 +238,9 @@ export class SidebarRenderer {
     g.translate(x, 0)
 
     const bg = g.createLinearGradient(0, 0, 0, h)
-    bg.addColorStop(0, '#0d1016')
-    bg.addColorStop(1, '#06070a')
+    // Warm maroon to match the cabinet frame around the screen.
+    bg.addColorStop(0, '#1c0a0d')
+    bg.addColorStop(1, '#0c0406')
     g.fillStyle = bg
     g.fillRect(0, 0, w, h)
     // Accent edge against the field.
@@ -279,20 +280,20 @@ export class SidebarRenderer {
     }
 
     const card = (top: number, ch: number) => {
-      g.fillStyle = 'rgba(255,255,255,0.035)'
+      g.fillStyle = 'rgba(255,214,170,0.045)'
       roundRect(g, 12, top, w - 24, ch, 10)
       g.fill()
-      g.strokeStyle = 'rgba(255,255,255,0.08)'
+      g.strokeStyle = 'rgba(242,169,59,0.16)'
       g.lineWidth = 1
       g.stroke()
     }
     const label = (text: string, top: number) => {
       g.font = `600 11px ${HUD_FONT}`
       spaced.letterSpacing = '2.5px'
-      g.fillStyle = 'rgba(214,226,240,0.55)'
+      g.fillStyle = 'rgba(239,227,200,0.55)'
       g.fillText(text, w / 2, top)
     }
-    const value = (text: string, top: number, max: number, color = '#f4f8ff') => {
+    const value = (text: string, top: number, max: number, color = '#fff6e6') => {
       spaced.letterSpacing = '0px'
       let px = max
       g.font = `700 ${px}px ${HUD_FONT}`
@@ -314,7 +315,7 @@ export class SidebarRenderer {
 
     card(200, 80)
     label('BONUS', 226)
-    value(digits(state.bonus), 264, 30, 'rgba(244,248,255,0.82)')
+    value(digits(state.bonus), 264, 30, 'rgba(255,246,230,0.82)')
 
     card(292, 66)
     label('LIVES', 316)

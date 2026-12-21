@@ -1862,6 +1862,12 @@ export class Engine {
 
     // mushrooms
     const atlas = this.settings.sprites3d ? this.atlas : null
+    if (lit) {
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          if (this.grid.get(c, r))
+            this.postFX.drawContactShadow(g, c * CELL + CELL / 2 + 1, r * CELL + 14, 18)
+    }
     const mushroomRim =
       theme === 'ocean' || theme === 'neon' || theme === 'cosmic'
         ? 'rgba(255, 240, 205, 0.8)'
