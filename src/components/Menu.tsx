@@ -183,7 +183,10 @@ export function Menu(props: MenuProps) {
         // full 800px canvas, so the logo never runs into the score panel. The calc is
         // 208px beside the panel and 0 on phones, where the container is only 592px.
         paddingRight: mode === 'title' ? 'max(0px, calc(100% - 592px))' : undefined,
-        background: mode === 'title' ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.68)',
+        background:
+          mode === 'title'
+            ? 'radial-gradient(ellipse at 37% 45%, rgba(0,0,0,0.35), rgba(0,0,0,0.72))'
+            : 'rgba(4, 6, 10, 0.72)',
         color: COLORS.text,
         fontFamily: UI_FONT,
         fontSize: 17,
@@ -194,12 +197,16 @@ export function Menu(props: MenuProps) {
       {mode === 'title' ? (
         <h1
           style={{
-            fontSize: 58,
-            margin: '0 0 18px',
-            color: COLORS.gold,
-            letterSpacing: 2,
+            fontSize: 60,
+            fontWeight: 900,
+            margin: '0 0 22px',
+            letterSpacing: 6,
             fontFamily: DISPLAY_FONT,
-            textShadow: '0 3px 0 rgba(0,0,0,0.6)',
+            background: 'linear-gradient(180deg, #fff7e6 0%, #ffc56b 55%, #ff8a3d 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            filter: 'drop-shadow(0 0 18px rgba(255, 160, 70, 0.45))',
           }}
         >
           {visualProfile === 'classic' ? 'BRIARWAKE' : 'BRIARWAKE X'}

@@ -1,3 +1,7 @@
+import { PostFX, THEME_LOOK } from './PostFX'
+
+const HUD_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+
 import { sfx } from './AudioSynth'
 import { BackgroundEffects } from './BackgroundEffects'
 import { Centipede, type Segment } from './Centipede'
@@ -117,6 +121,7 @@ type EngineSettings = {
   relativeMouse: boolean
   movingBackdrops: boolean
   sprites3d: boolean
+  lighting: boolean
 }
 
 type EngineMode = 'title' | 'playing' | 'pause' | 'gameover'
@@ -181,6 +186,7 @@ export class Engine {
     relativeMouse: false,
     movingBackdrops: true,
     sprites3d: true,
+    lighting: true,
   }
   seed = TEST_SEED
   cheated = false
@@ -202,6 +208,10 @@ export class Engine {
   private levelClearT = 0 // seconds remaining for level-clear flash/freeze
   private popups: { x: number; y: number; text: string; t: number }[] = []
   private shakeT = 0 // seconds
+  private postFX = new PostFX()
+  // Frames of hit-stop left: the sim holds still for a beat on a big hit.
+  // Counted in fixed steps, so it stays deterministic.
+  private hitStop = 0
   private tGlobal = 0 // accumulative time for deterministic shake phase
 
   score = 0
@@ -416,7 +426,8 @@ export class Engine {
     const FIXED_DT = 1 / 60
     while (this.acc >= FIXED_DT) {
       if (this.mode === 'playing') {
-        this.tick(FIXED_DT)
+        if (this.hitStop > 0) this.hitStop--
+        else this.tick(FIXED_DT)
       }
       this.acc -= FIXED_DT
     }
@@ -447,6 +458,7 @@ export class Engine {
     // level clear freeze: delay next level start with a brief white flash
     if (this.levelClearT > 0) {
       this.levelClearT -= dt
+      if (this.shakeT > 0) this.shakeT -= dt
       this.particles.update(dt)
       if (!usesModernScoring(this.settings.gameMode) && this.sidebarBonus > 0) {
         // Count the Bonus down into Score while the wave-clear plays.
@@ -532,23 +544,18 @@ export class Engine {
 
     // Classic rule: player cannot move through mushrooms without Diamond bloom.
     if (!this.player.canPassThroughMushrooms()) {
-      const pr = this.player.rect()
-      const minC = Math.max(0, Math.floor(pr.x / CELL))
-      const maxC = Math.min(COLS - 1, Math.floor((pr.x + pr.w) / CELL))
-      const minR = Math.max(0, Math.floor(pr.y / CELL))
-      const maxR = Math.min(ROWS - 1, Math.floor((pr.y + pr.h) / CELL))
-      let blocked = false
-      for (let r = minR; r <= maxR && !blocked; r++) {
-        for (let c = minC; c <= maxC; c++) {
-          if (this.grid.get(c, r)) {
-            blocked = true
-            break
+      this.player.slideAgainst((pr) => {
+        const minC = Math.max(0, Math.floor(pr.x / CELL))
+        const maxC = Math.min(COLS - 1, Math.floor((pr.x + pr.w) / CELL))
+        const minR = Math.max(0, Math.floor(pr.y / CELL))
+        const maxR = Math.min(ROWS - 1, Math.floor((pr.y + pr.h) / CELL))
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (this.grid.get(c, r)) return true
           }
         }
-      }
-      if (blocked) {
-        this.player.revertPosition()
-      }
+        return false
+      })
     }
 
     // Falling mushrooms (with gravity for juggling)
@@ -996,6 +1003,10 @@ export class Engine {
             this.grid.set(s.c, s.r, new Mushroom(s.c, s.r))
           }
           const killedHead = si === 0
+          if (killedHead && this.settings.screenShake) {
+            this.hitStop = Math.max(this.hitStop, 2)
+            this.shakeT = Math.max(this.shakeT, 0.08)
+          }
           const pts = killedHead ? SCORE.HEAD : SCORE.SEGMENT
           this.addScore(pts)
           this.addPopup(s.c * CELL + CELL / 2, s.r * CELL + CELL / 2, String(pts))
@@ -1236,6 +1247,10 @@ export class Engine {
           b.active = false
           if (!this.grid.get(s.c, s.r)) this.grid.set(s.c, s.r, new Mushroom(s.c, s.r))
           const killedHead = si === 0
+          if (killedHead && this.settings.screenShake) {
+            this.hitStop = Math.max(this.hitStop, 2)
+            this.shakeT = Math.max(this.shakeT, 0.08)
+          }
           const pts = killedHead ? SCORE.HEAD : SCORE.SEGMENT
           this.stats.kills.thornworm++
           this.addScore(pts)
@@ -1398,7 +1413,11 @@ export class Engine {
   private loseLife() {
     // Don't lose life if shield is active or phase shifting
     if (this.player.isShieldActive() || this.player.phaseShiftActive) {
+      // Hit-stop only on first contact: a shield held against an enemy calls
+      // this every tick, and a fresh stop each time would crawl the game.
+      const firstContact = this.shakeT <= 0
       this.shakeT = 0.15
+      if (firstContact && this.settings.screenShake) this.hitStop = Math.max(this.hitStop, 4)
       return
     }
     // One hit costs one life: nothing can hit again during the shatter freeze
@@ -1746,6 +1765,7 @@ export class Engine {
     this.seed = (seed ?? pickSeed()) >>> 0
     this.rand = makeRng(this.seed)
     this.cheated = false
+    this.hitStop = 0
     this.stats = newRunStats()
     this.shotsCarry = 0
     this.waveStartScore = 0
@@ -1830,9 +1850,19 @@ export class Engine {
     g.scale(this.fieldScale, this.fieldScale)
     this.backgroundEffects.drawEnergy()
 
+    const lit = this.settings.lighting
+    const theme = this.backgroundEffects.getTheme()
+    this.postFX.clear()
+    if (lit) this.postFX.drawGrade(g, fieldW, FIELD_H, theme)
+
     // mushrooms
     const atlas = this.settings.sprites3d ? this.atlas : null
-    const theme = this.backgroundEffects.getTheme()
+    if (lit) {
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          if (this.grid.get(c, r))
+            this.postFX.drawContactShadow(g, c * CELL + CELL / 2 + 1, r * CELL + 14, 18)
+    }
     const mushroomRim =
       theme === 'ocean' || theme === 'neon' || theme === 'cosmic'
         ? 'rgba(255, 240, 205, 0.8)'
@@ -1875,6 +1905,7 @@ export class Engine {
         const s = cent.segments[i]
         const pos = cent.segmentPixel(s)
         const phase = (stride + (i % 2) * 0.5) % 1
+        if (s.head) this.postFX.emit(pos.x + CELL / 2, pos.y + 8, 16, '255,90,60', 0.22)
         if (atlas) {
           const frame = Math.floor(phase * FRAMES.segment) % FRAMES.segment
           const key = `seg:${profile}:${s.head ? 'h' : 'b'}:${frame}`
@@ -1886,6 +1917,7 @@ export class Engine {
 
     // enemies
     for (const sp of this.spiders) {
+      this.postFX.emit(sp.x + sp.w / 2, sp.y + sp.h / 2, 26, '255,110,210', 0.16)
       const frame = Math.floor(this.tGlobal * 12) % FRAMES.weaver
       if (atlas && drawTile(g, atlas, `weaver:${frame}`, sp.x + sp.w / 2, sp.y + sp.h / 2)) continue
       drawSpider(g, sp.x, sp.y, sp.w, sp.h)
@@ -1906,6 +1938,7 @@ export class Engine {
     }
     for (const ufo of this.ufos) {
       if (ufo.dead) continue
+      this.postFX.emit(ufo.x + ufo.w / 2, ufo.y + ufo.h / 2, 34, '120,255,220', 0.32)
       const frame = Math.floor(this.tGlobal * 10) % FRAMES.ufo
       const hover = Math.sin(this.tGlobal * 5) * 1.2
       if (atlas) {
@@ -1925,6 +1958,7 @@ export class Engine {
     g.textAlign = 'center'
     for (const p of this.powerUps) {
       if (!p.active) continue
+      this.postFX.emit(p.x + p.w / 2, p.y + p.h / 2, 20, '255,226,140', 0.3)
       if (atlas) {
         const frame = Math.floor(this.tGlobal * 9 + p.x) % FRAMES.coin
         p.draw(g, () => drawTile(g, atlas, `coin:${frame}`, 0, 0), Math.cos(coinAngle(frame)))
@@ -1958,10 +1992,13 @@ export class Engine {
       }
     }
     if (p.alive && p.flashT > 0) {
-      drawMuzzleFlash(g, p.x, p.y, p.w, Math.min(1, p.flashT / 0.05), profile)
+      const flash = Math.min(1, p.flashT / 0.05)
+      this.postFX.emit(p.x + p.w / 2, p.y, 22, '255,220,150', 0.5 * flash)
+      drawMuzzleFlash(g, p.x, p.y, p.w, flash, profile)
     }
     for (const b of p.bullets) {
       if (!b.active) continue
+      this.postFX.emit(b.x + 1, b.y + 3, 14, '255,200,120', 0.45)
       if (atlas) {
         // Plasma glow under the shot.
         const glow = g.createRadialGradient(b.x + 1, b.y + 3, 0, b.x + 1, b.y + 3, 9)
@@ -1979,6 +2016,7 @@ export class Engine {
     // REFLECTED BULLETS - dangerous red bullets coming at player
     for (const rb of this.reflectedBullets) {
       if (!rb.active) continue
+      this.postFX.emit(rb.x, rb.y, 16, '255,50,50', 0.6)
       g.fillStyle = '#ff3030'
       g.beginPath()
       g.roundRect(rb.x - 2, rb.y - 5, 4, 10, 2)
@@ -1992,6 +2030,7 @@ export class Engine {
     // COINS - golden collectibles
     for (const coin of this.coins) {
       if (!coin.active) continue
+      this.postFX.emit(coin.x, coin.y, 16, '255,210,80', 0.35)
       const pulse = 0.8 + Math.sin(this.tGlobal * 8 + coin.x) * 0.2
       // Gold coin with shine
       g.fillStyle = '#ffd700'
@@ -2009,6 +2048,15 @@ export class Engine {
     }
 
     this.particles.draw(g)
+    if (lit) {
+      this.postFX.drawGlow(
+        g,
+        fieldW,
+        FIELD_H,
+        theme,
+        p.alive ? { x: p.x + p.w / 2, y: p.y + p.h / 2 } : null
+      )
+    }
 
     // Player zone line
     if (VISUAL.PLAYER_ZONE_LINE) {
@@ -2023,7 +2071,7 @@ export class Engine {
 
     // Floating score popups
     if (this.popups.length) {
-      g.font = '12px ui-monospace, Menlo, monospace'
+      g.font = `700 11px ${HUD_FONT}`
       g.textAlign = 'center'
 
       for (const p of this.popups) {
@@ -2045,13 +2093,19 @@ export class Engine {
         g.fillStyle = `rgba(255,255,255,${a})`
         g.fillRect(0, 0, fieldW, FIELD_H)
       }
-      g.font = '700 22px "Times New Roman", Georgia, serif'
+      const banner = `WAVE ${this.displayWave()} CLEAR`
+      g.font = `900 24px ${HUD_FONT}`
       g.textAlign = 'center'
-      g.lineWidth = 3
-      g.strokeStyle = 'rgba(10,10,14,0.85)'
-      g.strokeText(`WAVE ${this.displayWave()} CLEAR`, fieldW / 2, FIELD_H / 2 - 8)
-      g.fillStyle = '#ffe9a8'
-      g.fillText(`WAVE ${this.displayWave()} CLEAR`, fieldW / 2, FIELD_H / 2 - 8)
+      g.lineWidth = 4
+      g.strokeStyle = 'rgba(6,8,12,0.85)'
+      g.strokeText(banner, fieldW / 2, FIELD_H / 2 - 8)
+      if (lit) {
+        g.shadowColor = THEME_LOOK[theme].accent
+        g.shadowBlur = 16
+      }
+      g.fillStyle = '#fff4d6'
+      g.fillText(banner, fieldW / 2, FIELD_H / 2 - 8)
+      g.shadowBlur = 0
       g.textAlign = 'start'
     }
 
@@ -2096,7 +2150,7 @@ export class Engine {
       g.restore()
 
       // Show multiplier text
-      g.font = 'bold 16px ui-monospace, Menlo, monospace'
+      g.font = `800 16px ${HUD_FONT}`
       g.textAlign = 'center'
       g.fillStyle = calm
         ? 'rgba(255,255,255,0.9)'
@@ -2187,6 +2241,8 @@ export class Engine {
       hasDiamond: this.player.hasPowerUp('diamond'),
       hasGun: this.player.hasPowerUp('machine_gun'),
       autofireTime: this.player.autofireTime,
+      accent: THEME_LOOK[this.backgroundEffects.getTheme()].accent,
+      modern: this.settings.lighting,
     })
     g.restore()
   }

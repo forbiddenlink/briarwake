@@ -272,8 +272,16 @@ export class Player {
     return { x: this.x, y: this.y, w: this.w, h: this.h }
   }
 
-  revertPosition() {
+  // Undo only the blocked axis so a diagonal push slides along mushrooms
+  // instead of freezing the ship in place.
+  slideAgainst(blocked: (r: Rect) => boolean) {
+    if (!blocked(this.rect())) return
+    const movedY = this.y
+    this.y = this.lastY
+    if (!blocked(this.rect())) return
     this.x = this.lastX
+    this.y = movedY
+    if (!blocked(this.rect())) return
     this.y = this.lastY
   }
 }

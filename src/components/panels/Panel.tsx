@@ -50,8 +50,9 @@ export function Panel({ title, onClose, closeLabel = 'BACK', children }: PanelPr
         style={{
           margin: '16px 0 10px',
           fontFamily: DISPLAY_FONT,
-          fontSize: 30,
-          letterSpacing: 1,
+          fontSize: 28,
+          fontWeight: 800,
+          letterSpacing: 3,
           color: COLORS.gold,
         }}
       >
