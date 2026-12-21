@@ -27,3 +27,28 @@ describe('Player movement', () => {
     expect(p.y).toBe(maxY)
   })
 })
+
+describe('Player blocked by mushrooms', () => {
+  // A wall of blocked space to the right of x = 200.
+  const wallRight = (r: { x: number; w: number }) => r.x + r.w > 200
+
+  it('slides along a wall instead of freezing on a diagonal push', () => {
+    const p = new Player()
+    p.x = 200 - p.w - 1
+    const startY = p.y
+    p.update(0.05, new Set<string>(['ArrowRight', 'ArrowUp']))
+    p.slideAgainst(wallRight)
+    expect(p.x + p.w).toBeLessThanOrEqual(200)
+    expect(p.y).toBeLessThan(startY)
+  })
+
+  it('stays put when both axes are blocked', () => {
+    const p = new Player()
+    const sx = p.x
+    const sy = p.y
+    p.update(0.05, new Set<string>(['ArrowRight', 'ArrowUp']))
+    p.slideAgainst(() => true)
+    expect(p.x).toBe(sx)
+    expect(p.y).toBe(sy)
+  })
+})

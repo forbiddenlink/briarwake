@@ -544,23 +544,18 @@ export class Engine {
 
     // Classic rule: player cannot move through mushrooms without Diamond bloom.
     if (!this.player.canPassThroughMushrooms()) {
-      const pr = this.player.rect()
-      const minC = Math.max(0, Math.floor(pr.x / CELL))
-      const maxC = Math.min(COLS - 1, Math.floor((pr.x + pr.w) / CELL))
-      const minR = Math.max(0, Math.floor(pr.y / CELL))
-      const maxR = Math.min(ROWS - 1, Math.floor((pr.y + pr.h) / CELL))
-      let blocked = false
-      for (let r = minR; r <= maxR && !blocked; r++) {
-        for (let c = minC; c <= maxC; c++) {
-          if (this.grid.get(c, r)) {
-            blocked = true
-            break
+      this.player.slideAgainst((pr) => {
+        const minC = Math.max(0, Math.floor(pr.x / CELL))
+        const maxC = Math.min(COLS - 1, Math.floor((pr.x + pr.w) / CELL))
+        const minR = Math.max(0, Math.floor(pr.y / CELL))
+        const maxR = Math.min(ROWS - 1, Math.floor((pr.y + pr.h) / CELL))
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (this.grid.get(c, r)) return true
           }
         }
-      }
-      if (blocked) {
-        this.player.revertPosition()
-      }
+        return false
+      })
     }
 
     // Falling mushrooms (with gravity for juggling)
