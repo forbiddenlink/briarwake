@@ -34,8 +34,12 @@ import {
   getFallingMushroomChance,
   getLevelTuning,
   getReflectedSpeedMultiplier,
+  getSetPiece,
+  getSetPieceSpawns,
   getTouchdownRules,
   getWaveComposition,
+  SET_PIECE_NAMES,
+  type SetPiece,
   shouldSpawnFlea,
   spawnsCoins,
   spawnsTouchdownFriends,
@@ -140,6 +144,8 @@ const DEATH_FREEZE_SECONDS = 1.1
 const RESPAWN_INVULN_SECONDS = 2.0
 const WAVE_CLEAR_SECONDS = 1.1
 const WAVE_CLEAR_FLASH_SECONDS = 0.3
+const SET_PIECE_INTRO_SECONDS = 2.2
+const SET_PIECE_CLEAR_BONUS = 2500
 const TEST_SEED = 0xc0ffee
 const MAX_FRAME_SECONDS = 0.1
 
@@ -206,6 +212,8 @@ export class Engine {
   private padPauseHeld = false
   private padFireHeld = false
   private levelClearT = 0 // seconds remaining for level-clear flash/freeze
+  private setPiece: SetPiece | null = null
+  private setPieceIntroT = 0 // seconds left on the finale's name banner
   private popups: { x: number; y: number; text: string; t: number }[] = []
   private shakeT = 0 // seconds
   private postFX = new PostFX()
@@ -472,6 +480,10 @@ export class Engine {
           this.recordScore(this.sidebarBonus)
           this.sidebarBonus = 0
         }
+        if (this.setPiece) {
+          this.recordScore(SET_PIECE_CLEAR_BONUS)
+          this.addPopup(FIELD_W / 2, FIELD_H / 2 + 24, `FINALE +${SET_PIECE_CLEAR_BONUS}`)
+        }
         this.awardLevelBonuses()
         this.stats.waveScores.push(this.score - this.waveStartScore)
         this.level++
@@ -491,6 +503,7 @@ export class Engine {
     if (this.invulnT > 0) this.invulnT = Math.max(0, this.invulnT - dt)
 
     this.levelElapsed += dt
+    if (this.setPieceIntroT > 0) this.setPieceIntroT = Math.max(0, this.setPieceIntroT - dt)
 
     if (!usesModernScoring(this.settings.gameMode)) {
       const next = tickClassicBonus(this.sidebarBonus, this.bonusCarry, dt)
@@ -1637,11 +1650,19 @@ export class Engine {
 
     // Setup enemies. Canon composition: one shrinking main body plus independent
     // single-segment heads spread across the top, growing in number by wave.
-    const comp = getWaveComposition(this.level, this.settings.gameMode)
-    this.centipedes = [new Centipede(comp.mainLength, this.level)]
-    for (let h = 0; h < comp.loneHeads; h++) {
-      const col = Math.floor(((h + 1) * COLS) / (comp.loneHeads + 1))
-      this.centipedes.push(new Centipede(1, this.level, col))
+    this.setPiece = getSetPiece(this.level)
+    this.setPieceIntroT = this.setPiece ? SET_PIECE_INTRO_SECONDS : 0
+    if (this.setPiece) {
+      this.centipedes = getSetPieceSpawns(this.setPiece, this.level, this.settings.gameMode).map(
+        (s) => new Centipede(s.len, this.level, s.col, 0, s.dir)
+      )
+    } else {
+      const comp = getWaveComposition(this.level, this.settings.gameMode)
+      this.centipedes = [new Centipede(comp.mainLength, this.level)]
+      for (let h = 0; h < comp.loneHeads; h++) {
+        const col = Math.floor(((h + 1) * COLS) / (comp.loneHeads + 1))
+        this.centipedes.push(new Centipede(1, this.level, col))
+      }
     }
     this.spiders.length = 0
     this.fleas.length = 0
@@ -2107,6 +2128,30 @@ export class Engine {
       g.fillText(banner, fieldW / 2, FIELD_H / 2 - 8)
       g.shadowBlur = 0
       g.textAlign = 'start'
+    }
+
+    // Finale name card for a set-piece wave: fades in, holds, fades out.
+    if (this.setPiece && this.setPieceIntroT > 0) {
+      const t = this.setPieceIntroT
+      const a = Math.min(1, (SET_PIECE_INTRO_SECONDS - t) / 0.25, t / 0.5)
+      const y = FIELD_H * 0.36
+      g.save()
+      g.globalAlpha = a
+      g.textAlign = 'center'
+      g.font = `700 11px ${HUD_FONT}`
+      g.fillStyle = THEME_LOOK[theme].accent
+      g.fillText('THEME FINALE', fieldW / 2, y - 22)
+      g.font = `900 26px ${HUD_FONT}`
+      g.lineWidth = 4
+      g.strokeStyle = 'rgba(6,8,12,0.85)'
+      g.strokeText(SET_PIECE_NAMES[this.setPiece], fieldW / 2, y + 6)
+      if (lit) {
+        g.shadowColor = THEME_LOOK[theme].accent
+        g.shadowBlur = 16
+      }
+      g.fillStyle = '#fff4d6'
+      g.fillText(SET_PIECE_NAMES[this.setPiece], fieldW / 2, y + 6)
+      g.restore()
     }
 
     // PSYCHEDELIC EFFECT - rainbow screen flash!

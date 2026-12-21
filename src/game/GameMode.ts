@@ -1,4 +1,4 @@
-import { DENSITY, PLAYER_ROWS, PSYCHEDELIC, REFLECTED_BULLET, ROWS } from './Constants'
+import { COLS, DENSITY, PLAYER_ROWS, PSYCHEDELIC, REFLECTED_BULLET, ROWS } from './Constants'
 import { TIMERS } from './GameConfig'
 
 export type GameMode = 'classic' | 'enhanced'
@@ -155,4 +155,58 @@ export function fleaWatchRows(): { start: number; end: number } {
 
 export function shouldSpawnFlea(mushroomsInWatchRows: number): boolean {
   return mushroomsInWatchRows < DENSITY.PLAYER_ROWS_MIN_MUSHES
+}
+
+// Set-piece waves: the last wave of each 4-wave theme is a finale built from
+// the same Thornworm rules, cycling through three shapes so the endless run
+// has landmarks. Every other wave keeps the composition above.
+export type SetPiece = 'twin' | 'swarm' | 'longbody'
+
+export const SET_PIECE_EVERY = 4
+const SET_PIECE_ORDER: SetPiece[] = ['twin', 'swarm', 'longbody']
+
+export const SET_PIECE_NAMES: Record<SetPiece, string> = {
+  twin: 'TWIN BRIARS',
+  swarm: 'THE SWARM',
+  longbody: 'THE OLD ROOT',
+}
+
+export function getSetPiece(level: number): SetPiece | null {
+  if (level < SET_PIECE_EVERY || level % SET_PIECE_EVERY !== 0) return null
+  return SET_PIECE_ORDER[(level / SET_PIECE_EVERY - 1) % SET_PIECE_ORDER.length]
+}
+
+export interface ThornwormSpawn {
+  len: number
+  col: number
+  dir: 1 | -1
+}
+
+export function getSetPieceSpawns(
+  piece: SetPiece,
+  level: number,
+  mode: GameMode
+): ThornwormSpawn[] {
+  const comp = getWaveComposition(level, mode)
+  const total = comp.mainLength + comp.loneHeads
+  if (piece === 'twin') {
+    // Two bodies from opposite top corners, heading for each other. Capped so
+    // the mirrored bodies never share a starting cell.
+    const len = Math.min(11, comp.mainLength)
+    return [
+      { len, col: COLS - 2, dir: 1 },
+      { len, col: 1, dir: -1 },
+    ]
+  }
+  if (piece === 'swarm') {
+    // No body at all: every segment is its own head, spread across the top.
+    const n = Math.min(20, total)
+    return Array.from({ length: n }, (_, h) => ({
+      len: 1,
+      col: Math.floor(((h + 1) * COLS) / (n + 1)),
+      dir: 1 as const,
+    }))
+  }
+  // One long body carrying the whole wave's segments and then some.
+  return [{ len: Math.min(COLS - 1, total + 4), col: COLS - 2, dir: 1 }]
 }
