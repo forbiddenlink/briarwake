@@ -1916,6 +1916,30 @@ export class Engine {
       }
     for (const fm of this.fallingMushrooms) {
       if (!fm.active) continue
+      // Landing tell: a mark on the floor under a falling mushroom that
+      // firms up as it drops, so the column it will crush is readable.
+      const cx = fm.x + fm.w / 2
+      const near = Math.min(1, Math.max(0, fm.y / FIELD_H))
+      const beat = this.settings.reduceFlashing ? 1 : 0.75 + 0.25 * Math.sin(this.tGlobal * 14)
+      g.save()
+      const tell = fm.poisoned ? '#b4ff5a' : '#ff7a3d'
+      const floorY = FIELD_H - 6
+      g.globalAlpha = (0.4 + 0.6 * near) * beat
+      g.fillStyle = tell
+      g.beginPath()
+      g.ellipse(cx, floorY, fm.w * 0.6, 3, 0, 0, Math.PI * 2)
+      g.fill()
+      // Down chevron above the mark.
+      g.strokeStyle = tell
+      g.lineWidth = 1.5
+      g.beginPath()
+      g.moveTo(cx - 4, floorY - 11)
+      g.lineTo(cx, floorY - 6)
+      g.lineTo(cx + 4, floorY - 11)
+      g.stroke()
+      g.globalAlpha *= 0.3
+      g.fillRect(cx - 0.75, fm.y + fm.h, 1.5, Math.max(0, floorY - 12 - fm.y - fm.h))
+      g.restore()
       drawMushroom(g, fm.x, fm.y, fm.poisoned, 1, profile, false, false, this.tGlobal, mushroomRim)
     }
 
@@ -2038,9 +2062,19 @@ export class Engine {
     for (const rb of this.reflectedBullets) {
       if (!rb.active) continue
       this.postFX.emit(rb.x, rb.y, 16, '255,50,50', 0.6)
+      // Trail behind it shows which way it is heading.
+      const tail = rb.vy > 0 ? -1 : 1
+      const trail = g.createLinearGradient(rb.x, rb.y, rb.x, rb.y + tail * 16)
+      trail.addColorStop(0, 'rgba(255,60,60,0.55)')
+      trail.addColorStop(1, 'rgba(255,60,60,0)')
+      g.fillStyle = trail
+      g.fillRect(rb.x - 1.5, tail < 0 ? rb.y - 16 : rb.y, 3, 16)
+      g.strokeStyle = 'rgba(20,4,6,0.9)'
+      g.lineWidth = 1.5
       g.fillStyle = '#ff3030'
       g.beginPath()
-      g.roundRect(rb.x - 2, rb.y - 5, 4, 10, 2)
+      g.roundRect(rb.x - 2.5, rb.y - 5.5, 5, 11, 2.5)
+      g.stroke()
       g.fill()
       g.fillStyle = '#ffaaaa'
       g.beginPath()
