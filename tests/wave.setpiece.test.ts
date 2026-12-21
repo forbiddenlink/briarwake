@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GRID } from '../src/game/GameConfig'
-import { getSetPiece, getSetPieceSpawns, getWaveComposition, getWaveNote } from '../src/game/GameMode'
+import {
+  getSetPiece,
+  getSetPieceSpawns,
+  getWaveComposition,
+  getWaveNote,
+} from '../src/game/GameMode'
 import { fakeCanvas, installFakeDom } from './helpers/fakeDom'
 
 // The last wave of each 4-wave theme is a finale: one of three set-pieces,
