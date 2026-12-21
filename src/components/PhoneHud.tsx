@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useState } from 'react'
 import type { Engine } from '../game/Engine'
+import { getWaveNote } from '../game/GameMode'
 
 interface Hud {
   score: number
@@ -46,6 +47,8 @@ export function PhoneHud({ engineRef, height }: PhoneHudProps) {
     </div>
   )
 
+  const note = getWaveNote(hud.wave)
+
   return (
     <div
       data-testid="phone-hud"
@@ -65,14 +68,21 @@ export function PhoneHud({ engineRef, height }: PhoneHudProps) {
         overflow: 'hidden',
       }}
     >
+      {/* The wordmark gives way to the theme-finale note (the sidebar's
+          "FINALE NEXT" line), which the cropped side panel hides on phones.
+          Fixed width so the number columns never shift. */}
       <span
+        data-testid="phone-hud-brand"
         style={{
-          font: 'italic 700 17px Georgia, serif',
-          color: '#be8730',
-          paddingRight: 4,
+          width: 96,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          ...(note
+            ? { font: '800 9px Verdana, Geneva, sans-serif', letterSpacing: 0.5, color: '#db2e26' }
+            : { font: 'italic 700 17px Georgia, serif', color: '#be8730' }),
         }}
       >
-        Rootwyrm
+        {note ?? 'Rootwyrm'}
       </span>
       {cell('SCORE', String(hud.score), '#e8e8e8')}
       {cell('BONUS', String(hud.bonus), '#d3a43c')}
