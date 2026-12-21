@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BriarwakeCanvas } from './components/BriarwakeCanvas'
+import { Cabinet } from './components/Cabinet'
 import { Menu, type OverlayName } from './components/Menu'
 import { Options } from './components/Options'
 import { PhoneHud } from './components/PhoneHud'
@@ -20,7 +21,17 @@ import {
   saveScores,
 } from './game/HighScores'
 import { newRunStats } from './game/RunStats'
-import { computeLayout, FIELD_PX, GAME_H, GAME_W, HUD_H, type Layout, TITLE_BAR_H } from './layout'
+import {
+  CAB_W,
+  CARD_GAP,
+  CARD_W,
+  computeLayout,
+  FIELD_PX,
+  GAME_H,
+  GAME_W,
+  HUD_H,
+  type Layout,
+} from './layout'
 import { type GameSettings, loadSettings, saveSettings } from './settings'
 
 function isTestHarness(): boolean {
@@ -161,115 +172,85 @@ export default function App() {
 
   const profile = settings.gameMode === 'classic' ? 'classic' : 'x'
 
-  const frame = (
+  const screen = (
+    <div
+      style={{
+        position: 'relative',
+        width: phone ? FIELD_PX : GAME_W,
+        height: GAME_H,
+        overflow: phone ? 'hidden' : undefined,
+      }}
+    >
+      <BriarwakeCanvas
+        width={GAME_W}
+        height={GAME_H}
+        settings={settings}
+        pixelRatio={Math.min(4, dpr * scale)}
+        uiBlocked={overlay !== null}
+        onSnapshot={handleSnapshot}
+        onEngine={handleEngine}
+      />
+
+      {game.mode !== 'playing' && overlay === null && (
+        <Menu
+          mode={game.mode}
+          visualProfile={profile}
+          score={game.score}
+          highScore={game.highScore}
+          level={game.level}
+          seed={game.seed}
+          daily={dailyRef.current}
+          cheated={game.cheated}
+          newBest={newBest}
+          stats={game.stats}
+          onStart={handleStart}
+          onStartDaily={handleStartDaily}
+          onResume={handleResume}
+          onQuit={handleQuit}
+          onOpen={setOverlay}
+          onShare={handleShare}
+          shareNote={shareNote}
+          scale={scale}
+        />
+      )}
+
+      {overlay === 'options' && (
+        <Options settings={settings} onChange={handleSettings} onClose={closeOverlay} />
+      )}
+      {overlay === 'howto' && <HowToPlayPanel profile={profile} onClose={closeOverlay} />}
+      {overlay === 'vermin' && <VerminPanel profile={profile} onClose={closeOverlay} />}
+      {overlay === 'scores' && <ScoresPanel scores={scores} onClose={closeOverlay} />}
+      {overlay === 'about' && <AboutPanel onClose={closeOverlay} />}
+    </div>
+  )
+
+  const frame = chrome ? (
+    <div
+      style={{
+        width: layout.card ? CARD_W + CARD_GAP + CAB_W : CAB_W,
+        flex: '0 0 auto',
+        transform: `scale(${scale})`,
+        transformOrigin: 'center center',
+      }}
+    >
+      <Cabinet
+        screen={screen}
+        card={layout.card}
+        profile={profile}
+        glow={!settings.reduceFlashing}
+      />
+    </div>
+  ) : (
     <div
       style={{
         width: phone ? FIELD_PX : GAME_W,
         flex: '0 0 auto',
         transform: `scale(${scale})`,
         transformOrigin: phone ? 'top left' : 'center center',
-        ...(chrome
-          ? {
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: 12,
-              overflow: 'hidden',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,0,0,0.6)',
-              background: '#0b0d12',
-            }
-          : { background: '#000' }),
+        background: '#000',
       }}
     >
-      {chrome && (
-        <div
-          style={{
-            height: TITLE_BAR_H,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-            background: '#0f1218',
-            borderBottom: '1px solid rgba(255,255,255,0.06)',
-            fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-            fontSize: 12,
-            fontWeight: 600,
-            letterSpacing: 1,
-            color: 'rgba(214,226,240,0.6)',
-            userSelect: 'none',
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{ position: 'absolute', left: 7, display: 'flex', gap: 6 }}
-          >
-            {[
-              ['#de6157', '#8a3a34'],
-              ['#e2bb46', '#8f7327'],
-              ['#55bf59', '#2f7a33'],
-            ].map(([fill, edge]) => (
-              <span
-                key={fill}
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  background: fill,
-                  border: `1px solid ${edge}`,
-                }}
-              />
-            ))}
-          </div>
-          {profile === 'classic' ? 'Briarwake' : 'Enhanced'}
-        </div>
-      )}
-
-      <div
-        style={{
-          position: 'relative',
-          width: phone ? FIELD_PX : GAME_W,
-          height: GAME_H,
-          overflow: phone ? 'hidden' : undefined,
-        }}
-      >
-        <BriarwakeCanvas
-          width={GAME_W}
-          height={GAME_H}
-          settings={settings}
-          pixelRatio={Math.min(4, dpr * scale)}
-          uiBlocked={overlay !== null}
-          onSnapshot={handleSnapshot}
-          onEngine={handleEngine}
-        />
-
-        {game.mode !== 'playing' && overlay === null && (
-          <Menu
-            mode={game.mode}
-            visualProfile={profile}
-            score={game.score}
-            highScore={game.highScore}
-            level={game.level}
-            seed={game.seed}
-            daily={dailyRef.current}
-            cheated={game.cheated}
-            newBest={newBest}
-            stats={game.stats}
-            onStart={handleStart}
-            onStartDaily={handleStartDaily}
-            onResume={handleResume}
-            onQuit={handleQuit}
-            onOpen={setOverlay}
-            onShare={handleShare}
-            shareNote={shareNote}
-          />
-        )}
-
-        {overlay === 'options' && (
-          <Options settings={settings} onChange={handleSettings} onClose={closeOverlay} />
-        )}
-        {overlay === 'howto' && <HowToPlayPanel profile={profile} onClose={closeOverlay} />}
-        {overlay === 'vermin' && <VerminPanel profile={profile} onClose={closeOverlay} />}
-        {overlay === 'scores' && <ScoresPanel scores={scores} onClose={closeOverlay} />}
-        {overlay === 'about' && <AboutPanel onClose={closeOverlay} />}
-      </div>
+      {screen}
     </div>
   )
 
@@ -286,7 +267,7 @@ export default function App() {
         gridTemplateRows: 'minmax(0, 1fr)',
         placeItems: 'center',
         overflow: 'hidden',
-        background: '#000',
+        background: '#2a0c10',
       }}
     >
       {phone ? (

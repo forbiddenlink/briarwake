@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#2a0c10" />
     <meta
       name="description"
       content="Briarwake is an original arcade shooter: guard the bramble patch from the thornworm. Plays in the browser with mouse, keyboard or touch."
@@ -11,6 +11,12 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Share+Tech+Mono&display=swap"
+    />
     <title>Briarwake | Original Arcade Shooter</title>
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -45,7 +51,12 @@
         margin: 0;
         overflow: hidden;
         overscroll-behavior: none;
-        background: #000;
+        /* Faint CRT lines on the page ground only; the cabinet and playfield sit above. */
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.22) 0 1px,
+          transparent 1px 3px
+        ) #2a0c10;
         color: #d9e3f0;
         font-family:
           system-ui,
@@ -54,10 +65,41 @@
           Roboto,
           sans-serif;
       }
+      .bw-btn {
+        transition: background-color 0.12s, border-color 0.12s;
+      }
+      .bw-btn:active {
+        transform: translateY(2px);
+        background-color: rgba(242, 169, 59, 0.38) !important;
+      }
+      .bw-btn:focus-visible {
+        outline: 3px solid #f2a93b;
+        outline-offset: 2px;
+      }
+      .bw-marquee {
+        text-shadow: 0 0 10px rgba(242, 169, 59, 0.55);
+      }
+      @keyframes bw-glow {
+        50% {
+          text-shadow: 0 0 22px rgba(242, 169, 59, 0.9);
+        }
+      }
+      .bw-marquee-pulse {
+        animation: bw-glow 4s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bw-marquee-pulse {
+          animation: none;
+        }
+        .bw-btn:active {
+          transform: none;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Briarwake is an original arcade shooter that runs in the browser. Turn on JavaScript to play.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
